@@ -1,0 +1,33 @@
+version: '3.8'
+
+# Docker Compose file using pre-built image from Docker Hub
+# Use this for quick deployment without building locally
+
+services:
+  redis-demo:
+    image: gacerioni/redis-jedis-active-active-demo:0.0.1
+    container_name: redis-active-active-demo
+    ports:
+      - "8080:8080"
+    environment:
+      # Override these with your Redis endpoints
+      - DEMO_REDIS_A_HOST=${DEMO_REDIS_A_HOST:-54.196.11.8}
+      - DEMO_REDIS_A_PORT=${DEMO_REDIS_A_PORT:-12000}
+      - DEMO_REDIS_A_WEIGHT=${DEMO_REDIS_A_WEIGHT:-1.0}
+      - DEMO_REDIS_B_HOST=${DEMO_REDIS_B_HOST:-98.92.64.64}
+      - DEMO_REDIS_B_PORT=${DEMO_REDIS_B_PORT:-12000}
+      - DEMO_REDIS_B_WEIGHT=${DEMO_REDIS_B_WEIGHT:-0.5}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+    networks:
+      - redis-demo-network
+
+networks:
+  redis-demo-network:
+    driver: bridge
+
